@@ -1,0 +1,47 @@
+{
+  "name": "beatsite",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "create-admin": "node --env-file=.env.local scripts/create-admin.mjs",
+    "prune-uploads": "node --env-file=.env.local scripts/prune-uploads.mjs",
+    "wipe-storage": "node --env-file=.env.local scripts/wipe-storage.mjs",
+    "preflight": "node --env-file=.env.local scripts/preflight.mjs",
+    "validate-migrations": "bash scripts/validate-migrations.sh",
+    "validate-reporting": "bash scripts/validate-reporting.sh",
+    "validate-reset": "bash scripts/validate-reset.sh",
+    "validate-truncate": "bash scripts/validate-truncate.sh",
+    "stripe:listen": "bash scripts/stripe-listen.sh"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.4",
+    "@supabase/supabase-js": "^2.112.3",
+    "@vercel/analytics": "^2.0.1",
+    "archiver": "^8.0.0",
+    "clsx": "^2.1.1",
+    "next": "16.3.1",
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "resend": "^6.20.0",
+    "stripe": "^22.5.0",
+    "tailwind-merge": "^3.6.0",
+    "tus-js-client": "^4.3.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/archiver": "^8.0.0",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.3.1",
+    "tailwindcss": "^4",
+    "typescript": "^5"
+  }
+}

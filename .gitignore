@@ -1,0 +1,61 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+.turbo/
+
+# production
+/build
+
+# misc
+.DS_Store
+Thumbs.db
+*.pem
+*.p12
+
+# editors
+.idea/
+*.swp
+*.swo
+
+# debug
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Secrets stay local; .env.example is the committed template of every key the
+# app reads. Add new variables there whenever you add one to .env.local.
+.env*
+!.env.example
+
+# Supabase CLI local state. The migrations, reset.sql and the .validate
+# fixtures are source and must stay committed.
+supabase/.temp/
+supabase/.branches/
+
+# Throwaway one-off scripts (seeding, auditing, data repair). Anything meant to
+# be kept should get a real name without the tmp- prefix.
+scripts/tmp-*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts

@@ -1,0 +1,468 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Everything visual in the site resolves back to these values,
+ * so the whole store can be re-themed from this block alone.
+ *
+ * Theme: black terminal. Matrix green is the primary and carries all interaction
+ * states; a deep electric violet is the only other hue, used sparingly so it
+ * still reads as an accent against the green.
+ */
+@theme {
+  --color-ink: #000000;
+  --color-ink-2: #030603;
+  --color-surface: #070b08;
+  --color-surface-2: #0b110d;
+  --color-surface-3: #121b15;
+  --color-line: #16241b;
+  --color-line-strong: #243b2b;
+
+  --color-fg: #dcf5e4;
+  --color-fg-muted: #8dab97;
+  --color-fg-dim: #587265;
+
+  /* Matrix green: the primary. */
+  --color-accent: #00ff6a;
+  --color-accent-soft: #6dffab;
+  --color-accent-deep: #00c452;
+  --color-accent-dim: #04331c;
+
+  /* Deep electric violet: the sharp contrast highlight. */
+  --color-volt: #7c3bff;
+  --color-volt-soft: #b18cff;
+  --color-hot: #7c3bff;
+
+  --color-mint: #00ff6a;
+  --color-warn: #ffc14d;
+  --color-danger: #ff4d6a;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-terminal), ui-monospace, monospace;
+  --font-display: var(--font-mono-terminal), ui-monospace, monospace;
+
+  --radius-card: 0.25rem;
+  --radius-pill: 9999px;
+
+  --shadow-lift: 0 18px 50px -20px rgb(0 0 0 / 0.95);
+  --shadow-glow: 0 0 0 1px rgb(0 255 106 / 0.35), 0 0 28px -6px rgb(0 255 106 / 0.45);
+  --shadow-glow-volt: 0 0 0 1px rgb(124 59 255 / 0.4), 0 0 30px -8px rgb(124 59 255 / 0.5);
+
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-rise: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Menus, which need to feel instant — `rise` is a half-second arrival. */
+  --animate-drop: drop 0.13s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-bar: bar 0.9s ease-in-out infinite alternate;
+  --animate-caret: caret 1.1s step-end infinite;
+  --animate-scan: scan 7s linear infinite;
+  --animate-breathe: breathe 4s ease-in-out infinite;
+  --animate-flicker: flicker 6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -180% 0;
+  }
+  to {
+    background-position: 180% 0;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Scaled from the top edge so the panel reads as unfolding out of the control
+ * it belongs to. A drop-up sets its own transform-origin to match.
+ */
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.96) translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes bar {
+  from {
+    transform: scaleY(0.25);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* Terminal cursor. */
+@keyframes caret {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* A single light line travelling down a surface. */
+@keyframes scan {
+  0% {
+    transform: translateY(-110%);
+  }
+  100% {
+    transform: translateY(1100%);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+/* Barely-there CRT instability. */
+@keyframes flicker {
+  0%,
+  92%,
+  100% {
+    opacity: 1;
+  }
+  93% {
+    opacity: 0.86;
+  }
+  95% {
+    opacity: 1;
+  }
+  97% {
+    opacity: 0.92;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scrollbar-color: var(--color-line-strong) transparent;
+    /* Stops iOS inflating body text when a phone is turned to landscape. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    position: relative;
+    background-color: var(--color-ink);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /*
+     * A backstop against sideways scroll on phones. `clip` rather than `hidden`
+     * on purpose: `hidden` would turn the body into a scroll container and break
+     * the sticky headers.
+     */
+    overflow-x: clip;
+  }
+
+  /*
+   * Long unbroken strings — order numbers, emails, storage paths, tokens — are
+   * the other way a narrow screen ends up scrolling sideways.
+   */
+  h1,
+  h2,
+  h3,
+  h4,
+  p,
+  li,
+  dd,
+  dt,
+  td,
+  th {
+    overflow-wrap: break-word;
+  }
+
+  /*
+   * Room-tone for the whole site: a faint green grid fading out down the page,
+   * plus a horizon glow. Fixed and non-interactive so it never affects layout.
+   */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to bottom, rgb(0 255 106 / 0.05) 1px, transparent 1px),
+      linear-gradient(to right, rgb(0 255 106 / 0.05) 1px, transparent 1px);
+    background-size: 100% 44px, 44px 100%;
+    /* Prefixed first: iOS below 16.4 would otherwise tile the grid down the whole page. */
+    -webkit-mask-image: radial-gradient(ellipse 120% 70% at 50% 0%, #000 15%, transparent 75%);
+    mask-image: radial-gradient(ellipse 120% 70% at 50% 0%, #000 15%, transparent 75%);
+  }
+
+  body > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 40%, transparent);
+    color: #eafff2;
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  code,
+  kbd {
+    font-family: var(--font-mono);
+  }
+
+  /* Native range inputs are used by the audio scrubbers. */
+  input[type="range"] {
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    margin-top: -4px;
+    height: 10px;
+    width: 4px;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px rgb(0 255 106 / 0.9);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 2px;
+    background: var(--color-line-strong);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    height: 10px;
+    width: 4px;
+    border: 0;
+    border-radius: 0;
+    background: var(--color-accent);
+    box-shadow: 0 0 10px rgb(0 255 106 / 0.9);
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Utilities
+ * ------------------------------------------------------------------------ */
+
+@utility text-gradient {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-fg) 0%,
+    var(--color-accent) 42%,
+    var(--color-volt-soft) 100%
+  );
+  background-clip: text;
+  color: transparent;
+}
+
+/* Uppercase machine label used for eyebrows, table heads and nav. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+@utility surface-card {
+  position: relative;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+  background-image: linear-gradient(160deg, rgb(0 255 106 / 0.028), transparent 55%);
+}
+
+/* Clipped corner, like a cut access panel. */
+@utility panel-cut {
+  clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+}
+
+/*
+ * One row that scrolls sideways rather than wrapping, for a strip that grows
+ * without bound — tag chips, once the catalogue has hundreds of them, where
+ * wrapping would push the beats themselves off the screen.
+ */
+@utility rail {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  /*
+   * Sideways only. Left at `visible` this would compute to `auto` and offer a
+   * second scrollbar on an axis with nothing to scroll.
+   */
+  overflow-y: hidden;
+  /* Stops a swipe along the strip turning into a browser back gesture. */
+  overscroll-behavior-x: contain;
+  /*
+   * A scroll container clips, and the glow on a selected chip reaches well past
+   * its border, so leave it room rather than shearing it flat.
+   */
+  padding-block: 0.5rem;
+  /* The strip is its own affordance; a bar under it reads as page furniture. */
+  scrollbar-width: none;
+
+  /*
+   * Fades whichever end has chips past it, so a full strip looks like it
+   * continues. Both ends default to no fade and the consumer sets them from its
+   * own scroll position: faded unconditionally, a strip that fitted still had
+   * its last chip dimmed, promising more where there was none.
+   */
+  --rail-fade-start: 0px;
+  --rail-fade-end: 0px;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black var(--rail-fade-start),
+    black calc(100% - var(--rail-fade-end)),
+    transparent 100%
+  );
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Interactive card: green edge, lift and glow on hover. */
+@utility card-live {
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.35s ease,
+    transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+
+  &:hover {
+    border-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    box-shadow: var(--shadow-glow);
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+/* A light sweeping across an element while hovered. */
+@utility sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(0 255 106 / 0.16) 50%,
+      transparent 65%
+    );
+    background-size: 280% 100%;
+    background-position: 180% 0;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  &:hover::after {
+    opacity: 1;
+    animation: shimmer 1.1s linear infinite;
+  }
+}
+
+/* Fine horizontal CRT lines. Sits above content, so keep it faint. */
+@utility scanlines {
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.22) 0px,
+      rgb(0 0 0 / 0.22) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.45;
+  }
+}
+
+/* Green bloom around text, for headings and active states. */
+@utility glow-text {
+  text-shadow: 0 0 18px rgb(0 255 106 / 0.45);
+}
+
+@utility glow-text-soft {
+  text-shadow: 0 0 14px rgb(0 255 106 / 0.28);
+}
+
+@utility skeleton {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-surface) 0%,
+    var(--color-surface-3) 50%,
+    var(--color-surface) 100%
+  );
+  background-size: 200% 100%;
+  animation: var(--animate-shimmer);
+}
+
+/* Blinking block cursor appended to terminal-style text. */
+@utility caret {
+  &::after {
+    content: "";
+    display: inline-block;
+    width: 0.5em;
+    height: 1em;
+    margin-left: 0.15em;
+    vertical-align: -0.12em;
+    background-color: var(--color-accent);
+    animation: var(--animate-caret);
+  }
+}
+
+/*
+ * Anything decorative and moving is opt-out for people who asked the OS for
+ * less motion. Transitions are left alone so hover states still read.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+  }
+}
